@@ -1,6 +1,6 @@
 # persona-gh
 
-GitHub profile README generator with seven visual themes: **Material 3 Expressive**, minimalism, warm minimalism, glassmorphism, neumorphism, bento grid and retropixel. Build the profile on the site, install it into your profile repository once, and a GitHub Action keeps the stats up to date.
+GitHub profile README generator with eleven visual themes: **Material 3 Expressive**, minimalism, warm minimalism, glassmorphism, neumorphism, bento grid, retropixel, **Windows 95**, **classic Mac**, terminal and blueprint. Build the profile on the site, install it into your profile repository once, and a GitHub Action keeps the stats up to date.
 
 <p align="center">
   <a href="https://peshk0v.github.io/persona-gh/"><b>Open the generator</b></a>
@@ -47,6 +47,10 @@ GitHub profile README generator with seven visual themes: **Material 3 Expressiv
 | **Neumorphism** | Soft extruded surfaces with tactile raised and inset shadows. |
 | **Bento grid** | Modular cells, crisp borders and data-widget hierarchy. |
 | **Retropixel** | Sharp pixel frames, hard shadows and console typography. |
+| **Windows 95** | Gray beveled windows, navy title bars and MS Sans Serif. |
+| **Classic Mac** | One-bit black and white, striped title bars and Chicago-era type. |
+| **Terminal** | Phosphor monospace, scanlines and a blinking cursor. |
+| **Blueprint** | Technical grid, cyan ink and drafting marks. |
 
 Every theme has its own light and dark tokens, and the accent color still comes from one seed color you pick. The selector lives in the **Style** panel, with live previews.
 

@@ -168,6 +168,7 @@ export function surface(spec: SurfaceSpec, x: number, y: number, w: number, h: n
   const attrs = (sx: number, sy: number) => {
     let a = `x="${+sx.toFixed(2)}" y="${+sy.toFixed(2)}" width="${+w.toFixed(2)}" height="${+h.toFixed(2)}" rx="${spec.rx}"`;
     if (spec.stroke) a += ` stroke="${spec.stroke}" stroke-width="${spec.strokeWidth ?? 1}"`;
+    if (spec.dash) a += ` stroke-dasharray="${spec.dash}"`;
     if (spec.filter) a += ` filter="${spec.filter}"`;
     if (spec.opacity !== undefined) a += ` opacity="${spec.opacity}"`;
     return a;
@@ -175,6 +176,29 @@ export function surface(spec: SurfaceSpec, x: number, y: number, w: number, h: n
   let out = "";
   if (spec.shadow) out += `<rect ${attrs(x + spec.shadow.dx, y + spec.shadow.dy)} fill="${spec.shadow.color}"/>`;
   out += `<rect ${attrs(x, y)} fill="${spec.fill}"${extra}/>`;
+  // Classic two-tone 3D edges (Windows 95 and friends). Each layer is an L-shaped
+  // polygon along the top/left and bottom/right, so the corners miter like real bevels.
+  if (spec.bevel) {
+    let inset = 0;
+    for (const layer of spec.bevel.layers) {
+      const bw = layer.width;
+      const light = spec.bevel.inset ? layer.dark : layer.light;
+      const dark = spec.bevel.inset ? layer.light : layer.dark;
+      const bx = x + inset;
+      const by = y + inset;
+      const bwid = w - inset * 2;
+      const bhei = h - inset * 2;
+      out +=
+        `<path d="M${+bx.toFixed(2)} ${+(by + bhei).toFixed(2)} L${+bx.toFixed(2)} ${+by.toFixed(2)} ` +
+        `L${+(bx + bwid).toFixed(2)} ${+by.toFixed(2)} L${+(bx + bwid - bw).toFixed(2)} ${+(by + bw).toFixed(2)} ` +
+        `L${+(bx + bw).toFixed(2)} ${+(by + bw).toFixed(2)} L${+(bx + bw).toFixed(2)} ${+(by + bhei - bw).toFixed(2)} Z" fill="${light}"/>`;
+      out +=
+        `<path d="M${+(bx + bwid).toFixed(2)} ${+by.toFixed(2)} L${+(bx + bwid).toFixed(2)} ${+(by + bhei).toFixed(2)} ` +
+        `L${+bx.toFixed(2)} ${+(by + bhei).toFixed(2)} L${+(bx + bw).toFixed(2)} ${+(by + bhei - bw).toFixed(2)} ` +
+        `L${+(bx + bwid - bw).toFixed(2)} ${+(by + bhei - bw).toFixed(2)} L${+(bx + bwid - bw).toFixed(2)} ${+(by + bw).toFixed(2)} Z" fill="${dark}"/>`;
+      inset += bw;
+    }
+  }
   for (const b of spec.innerBorders ?? []) {
     const rx = Math.max(0, spec.rx - b.inset);
     out +=
@@ -187,7 +211,7 @@ export function surface(spec: SurfaceSpec, x: number, y: number, w: number, h: n
 
 export function chipSurface(spec: ChipSpec, x: number, y: number, w: number, h: number) {
   return surface(
-    { fill: spec.fill, rx: spec.rx, stroke: spec.stroke, strokeWidth: spec.strokeWidth, filter: spec.filter, shadow: spec.shadow },
+    { fill: spec.fill, rx: spec.rx, stroke: spec.stroke, strokeWidth: spec.strokeWidth, filter: spec.filter, dash: spec.dash, shadow: spec.shadow, bevel: spec.bevel },
     x,
     y,
     w,

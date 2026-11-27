@@ -75,7 +75,7 @@ export function hero(ctx: Ctx, avatar: string | null) {
   const b = [`<clipPath id="card"><rect width="${W}" height="${h}" rx="${th.radius.card}"/></clipPath>`];
   b.push(surface(th.card(p, dark), 0, 0, W, h));
   b.push('<g clip-path="url(#card)">');
-  if (th.hero) b.push(th.hero(p, dark));
+  if (th.hero) b.push(th.hero(p, dark, c.login));
   b.push("</g>");
   const cx = 150;
   const cy = 150;
@@ -320,7 +320,7 @@ export function card(ctx: Ctx, repo: Repo, index: number) {
     const fx = Math.min(cw - 24 - fw, tx + textWidth(title, 23, 650, ms(th, 650), th.mono) + 10);
     const fs = th.chip(p, dark, "tertiary");
     b.push(pop(
-      surface({ fill: fs.fill, rx: fs.rx, stroke: fs.stroke, strokeWidth: fs.strokeWidth, filter: fs.filter, shadow: fs.shadow }, fx, 98, fw, 22) +
+      surface({ fill: fs.fill, rx: fs.rx, stroke: fs.stroke, strokeWidth: fs.strokeWidth, filter: fs.filter, dash: fs.dash, shadow: fs.shadow, bevel: fs.bevel }, fx, 98, fw, 22) +
         txt(fx + fw / 2, 113, c.projects.fork, 12, fs.fg, { weight: 600, anchor: "middle" }),
       d0 + 0.25,
     ));
@@ -497,14 +497,14 @@ export function socialLabel(icons: Icons, item: Social) {
 function socialColors(p: Palette, icons: Icons, item: Social, fill: Config["socials"]["fill"], th: Theme, dark: boolean) {
   if (fill === "brand") {
     const hex = item.icon.startsWith("brand:") ? icons.brand[item.icon.slice(6)]?.c : undefined;
-    if (hex) return { bg: `#${hex}`, fg: luminance(hex) > 0.45 ? "#1b1b1f" : "#ffffff", stroke: "" };
-    return { bg: p.primary, fg: p.onPrimary, stroke: "" };
+    if (hex) return { bg: `#${hex}`, fg: luminance(hex) > 0.45 ? "#1b1b1f" : "#ffffff", stroke: "", bevel: undefined };
+    return { bg: p.primary, fg: p.onPrimary, stroke: "", bevel: th.chip(p, dark, "filled").bevel };
   }
-  if (fill === "outlined" && th.embedFont) return { bg: "none", fg: p.onSurfaceVariant, stroke: p.outline };
+  if (fill === "outlined" && th.embedFont) return { bg: "none", fg: p.onSurfaceVariant, stroke: p.outline, bevel: undefined };
   // Tonal links follow the theme chip so they sit on the same surface as tags and
   // stack chips instead of flashing a plain white plate over the card.
   const spec = th.chip(p, dark, fill === "filled" ? "filled" : fill === "outlined" ? "outlined" : "tonal");
-  return { bg: spec.fill, fg: spec.fg, stroke: spec.stroke ?? "" };
+  return { bg: spec.fill, fg: spec.fg, stroke: spec.stroke ?? "", bevel: spec.bevel };
 }
 
 interface Piece {
@@ -526,7 +526,7 @@ function socialPiece({ c, p, i, th, dark }: Ctx, item: Social, n: number): Piece
     const rx = th.embedFont ? (st.shape === "soft" ? 16 : 24) : th.radius.social;
     const frame = col.bg === "none"
       ? `<rect x="1" y="1" width="${(w - 2).toFixed(1)}" height="${h - 2}" rx="${rx}" fill="none"${col.stroke ? ` stroke="${col.stroke}" stroke-width="${th.line.hairline}"` : ""}/>`
-      : surface({ fill: col.bg, rx, stroke: col.stroke || undefined, strokeWidth: th.line.hairline }, 1, 1, w - 2, h - 2);
+      : surface({ fill: col.bg, rx, stroke: col.stroke || undefined, strokeWidth: th.line.hairline, bevel: col.bevel }, 1, 1, w - 2, h - 2);
     const body = pop(
       frame +
         icon(i, item.icon, 18, 12, 24, col.fg) +
@@ -536,9 +536,11 @@ function socialPiece({ c, p, i, th, dark }: Ctx, item: Social, n: number): Piece
     return { body, w, h, title: label };
   }
   const kind = th.socialShape ?? st.shape ?? (n % 2 ? "cookie" : "cookie12");
-  const body =
-    `<path class="pop" style="animation-delay:${delay.toFixed(2)}s" d="${framePath(kind, 28, 28, 25.5, th.radius.social)}" fill="${col.bg}"${stroke}/>` +
-    pop(icon(i, item.icon, 15, 15, 26, col.fg), delay + 0.05);
+  const frame =
+    col.bevel && kind === "square"
+      ? surface({ fill: col.bg, rx: th.radius.social, stroke: col.stroke || undefined, strokeWidth: th.line.hairline, bevel: col.bevel }, 2.5, 2.5, 51, 51)
+      : `<path d="${framePath(kind, 28, 28, 25.5, th.radius.social)}" fill="${col.bg}"${stroke}/>`;
+  const body = `<g class="pop" style="animation-delay:${delay.toFixed(2)}s">${frame}</g>` + pop(icon(i, item.icon, 15, 15, 26, col.fg), delay + 0.05);
   return { body, w: 56, h: 56, title: item.url };
 }
 
@@ -548,7 +550,7 @@ function buttonPiece({ p, i, th, dark }: Ctx, btn: LinkButton, n: number): Piece
   const iw = btn.icon ? 32 : 0;
   const w = 56 + iw + textWidth(btn.label, size, 600, ms(th, 600), th.mono);
   const spec = th.chip(p, dark, btn.style === "filled" ? "filled" : "tonal");
-  let body = surface({ fill: spec.fill, rx: th.radius.button, stroke: spec.stroke, strokeWidth: spec.strokeWidth, filter: spec.filter, shadow: spec.shadow }, 0, 0, w, h);
+  let body = surface({ fill: spec.fill, rx: th.radius.button, stroke: spec.stroke, strokeWidth: spec.strokeWidth, filter: spec.filter, dash: spec.dash, shadow: spec.shadow, bevel: spec.bevel }, 0, 0, w, h);
   if (btn.icon) body += icon(i, btn.icon, 28, (h - 22) / 2, 22, spec.fg);
   body += txt(28 + iw, h / 2 + 6, btn.label, size, spec.fg, { weight: 600 });
   return { body: pop(body, n * 0.08), w, h, title: btn.label };

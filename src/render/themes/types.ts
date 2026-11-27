@@ -1,5 +1,18 @@
 import type { Palette, SchemeName, ShapeName, ThemeId } from "../types";
 
+export interface BevelLayer {
+  light: string;
+  dark: string;
+  width: number;
+}
+
+export interface BevelSpec {
+  /** Edge layers painted from the outside in: light on top/left, dark on bottom/right. */
+  layers: BevelLayer[];
+  /** Swap light and dark for sunken fields. */
+  inset?: boolean;
+}
+
 export type SurfaceSpec = {
   fill: string;
   rx: number;
@@ -7,8 +20,10 @@ export type SurfaceSpec = {
   strokeWidth?: number;
   filter?: string;
   opacity?: number;
+  dash?: string;
   shadow?: { dx: number; dy: number; color: string };
   innerBorders?: { inset: number; stroke: string; width: number }[];
+  bevel?: BevelSpec;
 };
 
 export type ChipVariant = "tonal" | "filled" | "outlined" | "tertiary";
@@ -20,7 +35,9 @@ export type ChipSpec = {
   stroke?: string;
   strokeWidth?: number;
   filter?: string;
+  dash?: string;
   shadow?: { dx: number; dy: number; color: string };
+  bevel?: BevelSpec;
 };
 
 export interface ThemeRadius {
@@ -87,6 +104,6 @@ export interface Theme {
   rowFill: (p: Palette, dark: boolean) => string;
   chip: (p: Palette, dark: boolean, variant: ChipVariant) => ChipSpec;
   defs?: (p: Palette, dark: boolean) => string;
-  hero?: (p: Palette, dark: boolean) => string;
+  hero?: (p: Palette, dark: boolean, login?: string) => string;
   backdrop?: (p: Palette, dark: boolean, w: number, h: number) => string;
 }

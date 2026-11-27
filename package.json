@@ -2,7 +2,7 @@
   "name": "persona-gh",
   "private": true,
   "version": "0.1.0",
-  "description": "Multi-theme GitHub profile README generator, starting with the Material 3 Expressive style",
+  "description": "Multi-theme GitHub profile README generator with Material 3, retro desktop, terminal and minimal styles",
   "author": "peshk0v",
   "repository": {
     "type": "git",
