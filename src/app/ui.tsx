@@ -191,7 +191,7 @@ function IconPicker({ onPick, onClose, t, prefer }: { onPick: (v: string) => voi
     const query = q.trim().toLowerCase().replace(/\s+/g, "_");
     if (tab === "brands") {
       return Object.entries(store.brand)
-        .filter(([k, v]) => !query || k.includes(query.replace(/_/g, "")) || v.t.toLowerCase().includes(q.trim().toLowerCase()))
+        .filter(([k, v]) => !query || k.includes(query.replace(/_/g, "")) || v.t.toLowerCase().includes(q.trim().toLowerCase()) || v.a?.some((n) => n.includes(q.trim().toLowerCase())))
         .slice(0, 180)
         .map(([k, v]) => ["brand:" + k, v.t] as const);
     }

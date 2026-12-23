@@ -103,7 +103,7 @@ export interface Data {
 
 export interface Icons {
   symbol: Record<string, string>;
-  brand: Record<string, { t: string; d: string; c?: string }>;
+  brand: Record<string, { t: string; d: string; c?: string; a?: string[] }>;
 }
 
 export type Palette = Record<string, string>;

@@ -37,6 +37,23 @@ const brands = {};
 for (const icon of Object.values(si)) {
   if (icon && icon.slug && icon.path) brands[icon.slug] = { t: icon.title, d: icon.path, c: icon.hex };
 }
+
+// Extra names people type in the icon search
+const brandAliases = {
+  openjdk: ["java"],
+  cplusplus: ["cpp"],
+  dotnet: ["c#", "csharp", "c sharp"],
+  go: ["golang"],
+  nodedotjs: ["nodejs", "node js"],
+  nextdotjs: ["nextjs", "next js"],
+  vuedotjs: ["vuejs", "vue js"],
+  react: ["reactjs", "react js"],
+  css: ["css3"],
+  kubernetes: ["k8s"],
+  x: ["twitter"],
+};
+for (const [slug, names] of Object.entries(brandAliases))
+  if (brands[slug]) brands[slug].a = names; else console.warn("no brand for alias", slug);
 writeFileSync(join(pub, "brands.json"), JSON.stringify(brands));
 
 // Core
